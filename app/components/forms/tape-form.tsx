@@ -17,6 +17,7 @@ interface TapeFormProps {
     formRef: React.RefObject<HTMLFormElement>;
     ocrText: string;
     ocrLoading: boolean;
+    extractTextFromBackCover: () => Promise<void>;
     defaultValues: {
         tape_id: string;
         barcode: string;
@@ -38,7 +39,7 @@ const getCurrentDate = (): string => {
     return format( currentDate, 'yyyy-MM-dd' )
 }
 
-export function TapeForm({ handleSubmit, selectedImages, imagePreviewUrls, handleImageCropped, stateMessage, submitText, context, formRef, defaultValues, ocrText, ocrLoading }: TapeFormProps) {
+export function TapeForm({ handleSubmit, selectedImages, imagePreviewUrls, handleImageCropped, stateMessage, submitText, context, formRef, defaultValues, ocrText, ocrLoading, extractTextFromBackCover }: TapeFormProps) {
     const { genres } = FetchGenres();
     const currentDate = getCurrentDate();
     const [distributorName, setDistributorName] = useState<string | null>(null);
@@ -205,23 +206,32 @@ export function TapeForm({ handleSubmit, selectedImages, imagePreviewUrls, handl
                                     <input type="hidden" name="existing_coverback" value={defaultValues.cover_back_url} />
                                 </>
                             ) : null }
-                            <p className="crop-description"><em>The uploader will attempt to grab the text from the back cover and fill the Description field below.</em></p>
                         </div>
                     </div>
                 </div>
                 
                 <div className="form-row">
                     <label htmlFor="description">Description</label>
-                    <textarea
-                        id="description"
-                        name="description"
-                        className="input-description"
-                        rows={10}
-                        required
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        placeholder={ocrLoading ? "Grabbing text from back cover..." : "Enter description."}
-                    />
+                    <div className="form-column">
+                        <textarea
+                            id="description"
+                            name="description"
+                            className="input-description"
+                            rows={10}
+                            required
+                            value={description}
+                            onChange={(e) => setDescription(e.target.value)}
+                            placeholder={ocrLoading ? "Grabbing text from back cover..." : "Enter description."}
+                        />
+                        <button
+                            type="button"
+                            className="button button-ocr"
+                            onClick={extractTextFromBackCover}
+                            disabled={ocrLoading}
+                        >
+                            {ocrLoading ? "Extracting text from back cover..." : "Grab text from back cover"}
+                        </button>
+                    </div>
                 </div>
                 
                 <div className="form-row">

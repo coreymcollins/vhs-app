@@ -280,6 +280,14 @@ label[for="form-covers"] {
     width: 250px;
 }
 
+.input-description {
+    width: 100%;
+}
+
+.button-ocr {
+    margin-top: 1rem;
+}
+
 .input-searchable {
     color: rgb(0, 0, 0);
 }

@@ -14,7 +14,7 @@ export function EditForm({ tape }: any) {
     const genres = tape.tapes_genres.map((tapes_genres: any) => tapes_genres.genres.genre_name);
     const distributor = tape.tapes_distributors?.distributor_id
     const [state, setState] = useState(initialState);
-    const { selectedImages, imagePreviewUrls, handleImageCropped, ocrText, ocrLoading } = ImageUpload();
+    const { selectedImages, imagePreviewUrls, handleImageCropped, ocrText, ocrLoading, extractTextFromBackCover } = ImageUpload();
     const formRef = useRef<HTMLFormElement>(null);
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -67,6 +67,7 @@ export function EditForm({ tape }: any) {
             formRef={formRef}
             ocrText={ocrText}
             ocrLoading={ocrLoading}
+            extractTextFromBackCover={extractTextFromBackCover}
         />
     );
 }

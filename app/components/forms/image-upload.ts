@@ -33,23 +33,28 @@ export function ImageUpload() {
             ...prev,
             [name]: URL.createObjectURL( file ),
         }));
+    }
 
-        if (name === 'coverback') {
-            setOcrLoading(true);
-            setOcrText('');
+    const extractTextFromBackCover = async () => {
+        const file = selectedImages['coverback'];
 
-            try {
-                const worker = await createWorker('eng');
-                const { data } = await worker.recognize(file);
+        if (!file) {
+            return;
+        }
 
-                setOcrText(data.text);
-                await worker.terminate();
-            } catch (error) {
-                console.error('OCR Error:', error);
-                setOcrText('Failed to extract text.');
-            } finally {
-                setOcrLoading(false);
-            }
+        setOcrLoading(true);
+        setOcrText('');
+
+        try {
+            const worker = await createWorker('eng');
+            const { data } = await worker.recognize(file);
+            setOcrText(data.text);
+            await worker.terminate();
+        } catch (error) {
+            console.error('OCR Error:', error);
+            setOcrText('Failed to extract text.');
+        } finally {
+            setOcrLoading(false);
         }
     }
 
@@ -73,5 +78,5 @@ export function ImageUpload() {
         }
     }, [imagePreviewUrls])
 
-    return { selectedImages, imagePreviewUrls, handleImageCropped, clearImages, ocrText, ocrLoading }
+    return { selectedImages, imagePreviewUrls, handleImageCropped, clearImages, ocrText, ocrLoading, extractTextFromBackCover }
 }
