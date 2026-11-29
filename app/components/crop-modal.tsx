@@ -1,4 +1,4 @@
-"use-client";
+"use client";
 
 import React, { useState, useRef } from 'react';
 import ReactCrop, { type Crop, PixelCrop } from 'react-image-crop';
@@ -59,16 +59,15 @@ export function CropModal({ imageSrc, fileName, originalFile, onClose, onCropCom
                 canvas.width,
                 canvas.height
             );
-    
-            canvas.toBlob((blob) => {
-                if(blob) {
-                    const file = new File([blob], fileName, { type: 'image/jpeg'});
-                    const previewUrl = URL.createObjectURL(file);
-                    onCropComplete(file, previewUrl);
-                }
-    
-                setIsProcessing(false);
-            }, 'image/jpeg', 0.75)
+
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
+            const response = await fetch(dataUrl);
+            const arrayBuffer = await response.arrayBuffer();
+            const file = new File([arrayBuffer], fileName, { type: 'image/jpeg' });
+            const previewUrl = URL.createObjectURL(file);
+
+            onCropComplete(file, previewUrl);
+            setIsProcessing(false);
         } catch(e) {
             console.error(e);
             setIsProcessing(false);
