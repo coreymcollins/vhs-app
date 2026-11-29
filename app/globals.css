@@ -8,6 +8,7 @@
     --foreground-rgb: 255, 255, 255;
     --background-start-rgb: 0, 0, 0;
     --background-end-rgb: 0, 0, 0;
+    --page-background-color: 32, 18, 30;
 }
 
 * {
@@ -24,7 +25,7 @@ body {
 
 body {
     color: rgb(var(--foreground-rgb));
-    background-color: rgb(32, 18, 30);
+    background-color: rgb(var(--page-background-color));
 }
 
 .screen-reader-only {
@@ -36,6 +37,17 @@ body {
     overflow: hidden;
     clip: rect(0, 0, 0, 0);
     border: 0;
+}
+
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type=number] {
+    -moz-appearance: textfield;
+    appearance: textfield;
 }
 
 main {
@@ -255,10 +267,12 @@ label[for="form-covers"] {
     align-self: self-start;
 }
 
-.image-container {
-    align-content: start;
-    display: grid;
-    grid-template-rows: 70px auto;
+.heading-cover + .input-cover {
+    margin-left: 0.5rem;
+}
+
+.image-container + .image-container {
+    margin-top: 1rem;
 }
 
 .image-upload-preview {
@@ -450,7 +464,68 @@ input.readonly {
     border: 1px solid rgb(167, 227, 189);
 }
 
-@Media (min-width: 600px) {
+img + .crop-description {
+    margin-top: 1rem;
+}
+
+.ReactCrop__child-wrapper {
+    height: 100%;
+}
+
+.crop-modal-outer {
+    align-items: center;
+    background-color: rgba(var(--background-start-rgb), 0.75);
+    bottom: 0;
+    display: flex;
+    justify-content: center;
+    left: 0;
+    padding: 1rem;
+    position: fixed;
+    right: 0;
+    top: 0;
+    z-index: 99;
+}
+
+.crop-modal-inner {
+    background-color: rgb(var(--foreground-rgb));
+    color: rgb(var(--background-start-rgb));
+    max-width: 650px;
+    padding: 1rem;
+    width: 100%;
+}
+
+.crop-modal-crop-container {
+    background-color: rgb(var(--foreground-rgb));
+    display: flex;
+    justify-content: center;
+    max-height: 60vh;
+    overflow: hidden;
+    width: 100%;
+}
+
+.crop-modal-footer {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 1rem;
+}
+
+.crop-modal-button {
+    border: 1px solid rgb(var(--page-background-color));
+    cursor: pointer;
+    padding: 0.5rem;
+}
+
+.crop-modal-button-secondary {
+    background-color: rgb(var(--foreground-rgb));
+}
+
+.crop-modal-button-primary {
+    background-color: rgb(var(--page-background-color));
+    color: rgb(var(--foreground-rgb));
+}
+
+@media (min-width: 600px) {
 
     .container-single-tape {
         display: grid;
@@ -556,6 +631,16 @@ input.readonly {
     .multi-select-column {
         margin-bottom: 0;
     }
+
+    .image-container {
+        align-content: start;
+        display: grid;
+        grid-template-rows: 40px auto;
+    }
+
+    .heading-cover + .input-cover {
+        margin-left: -1rem;
+    }
 }
 
 @media (min-width: 1200px) {
@@ -600,6 +685,10 @@ input.readonly {
 
     .tape-results.grid {
         grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+
+    .image-container + .image-container {
+        margin: unset;
     }
 }
 

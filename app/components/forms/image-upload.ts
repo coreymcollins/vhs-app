@@ -15,14 +15,11 @@ export function ImageUpload() {
     const [ocrText, setOcrText] = useState<string>('')
     const [ocrLoading, setOcrLoading] = useState<boolean>(false)
 
-    const handleImageChange = async (event: ChangeEvent<HTMLInputElement>) => {
-        const { name } = event.target;
-        const file = event.target.files?.[0]
-
-        if ( ! file || ! name ) {
+    const handleImageCropped = async (name: string, file: File, previewUrl: string) => {
+        if(!file || !name) {
             return;
         }
-
+    
         if (imagePreviewUrls[name]) {
             URL.revokeObjectURL(imagePreviewUrls[name]!);
         }
@@ -57,7 +54,6 @@ export function ImageUpload() {
     }
 
     const clearImages = () => {
-
         Object.values(imagePreviewUrls).forEach((url) => {
             if (url) URL.revokeObjectURL(url);
         });
@@ -77,5 +73,5 @@ export function ImageUpload() {
         }
     }, [imagePreviewUrls])
 
-    return { selectedImages, imagePreviewUrls, handleImageChange, clearImages, ocrText, ocrLoading }
+    return { selectedImages, imagePreviewUrls, handleImageCropped, clearImages, ocrText, ocrLoading }
 }

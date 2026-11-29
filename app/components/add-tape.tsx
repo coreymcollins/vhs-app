@@ -11,7 +11,7 @@ const initialState = {
 
 export function AddForm() {
     const [state, setState] = useState(initialState);
-    const { selectedImages, handleImageChange, imagePreviewUrls, clearImages, ocrText, ocrLoading } = ImageUpload();
+    const { selectedImages, handleImageCropped, imagePreviewUrls, clearImages, ocrText, ocrLoading } = ImageUpload();
     const formRef = useRef<HTMLFormElement>(null);
     
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -19,9 +19,17 @@ export function AddForm() {
 
         const formData = new FormData(event.currentTarget);
 
+        if(selectedImages['coverfront']) {
+            formData.set('coverfront', selectedImages['coverfront']);
+        }
+
+        if(selectedImages['coverback']) {
+            formData.set('coverback', selectedImages['coverback']);
+        }
+
         try {
             await createEntry(initialState, formData);
-            setState({message: `Added "${formData.get( 'title' )}" successfully`})
+            setState({message: `Added "${formData.get( 'title' )}" successfully.`})
 
             if ( formRef.current ) {
                 formRef.current.reset()
@@ -53,7 +61,7 @@ export function AddForm() {
             handleSubmit={handleSubmit}
             selectedImages={selectedImages}
             imagePreviewUrls={imagePreviewUrls}
-            handleImageChange={handleImageChange}
+            handleImageCropped={handleImageCropped}
             stateMessage={state.message}
             defaultValues={defaultValues}
             context='add'

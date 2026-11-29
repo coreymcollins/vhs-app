@@ -14,13 +14,21 @@ export function EditForm({ tape }: any) {
     const genres = tape.tapes_genres.map((tapes_genres: any) => tapes_genres.genres.genre_name);
     const distributor = tape.tapes_distributors?.distributor_id
     const [state, setState] = useState(initialState);
-    const { selectedImages, imagePreviewUrls, handleImageChange, ocrText, ocrLoading } = ImageUpload();
+    const { selectedImages, imagePreviewUrls, handleImageCropped, ocrText, ocrLoading } = ImageUpload();
     const formRef = useRef<HTMLFormElement>(null);
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         
         const formData = new FormData(event.currentTarget);
+        
+        if(selectedImages['coverfront']) {
+            formData.set('coverfront', selectedImages['coverfront']);
+        }
+
+        if(selectedImages['coverback']) {
+            formData.set('coverback', selectedImages['coverback']);
+        }
         
         try {
             const response = await updateEntry(initialState, formData);
@@ -51,7 +59,7 @@ export function EditForm({ tape }: any) {
             handleSubmit={handleSubmit}
             selectedImages={selectedImages}
             imagePreviewUrls={imagePreviewUrls}
-            handleImageChange={handleImageChange}
+            handleImageCropped={handleImageCropped}
             stateMessage={state.message}
             defaultValues={defaultValues}
             context='edit'
