@@ -95,11 +95,11 @@ export async function updateEntry(
     const newBackCoverImage = formData.get( 'coverback' ) as File | null
     
     if ( null !== newFrontCoverImage && newFrontCoverImage.size > 0 ) {
-        uploadImageToStorage( formUpdates.tape_id, newFrontCoverImage, 'front' )
+        await uploadImageToStorage( formUpdates.tape_id, newFrontCoverImage, 'front' )
     }
 
     if ( null !== newBackCoverImage && newBackCoverImage.size > 0 ) {
-        uploadImageToStorage( formUpdates.tape_id, newBackCoverImage, 'back' )
+        await uploadImageToStorage( formUpdates.tape_id, newBackCoverImage, 'back' )
     }
 
     const { data, error } = await supabase

@@ -79,10 +79,10 @@ export function TapeForm({ handleSubmit, selectedImages, imagePreviewUrls, handl
     }, [ocrText]);
 
     useEffect(() => {
-        if(Object.keys(selectedImages).length === 0) {
+        if("add" === context && Object.keys(selectedImages).length === 0) {
             setDescription('');
         }
-    }, [selectedImages]);
+    }, [selectedImages, context]);
 
     useEffect(() => {
         const fetchDistributorName = async () => {
