@@ -41,9 +41,21 @@ export function CropModal({ imageSrc, fileName, originalFile, onClose, onCropCom
     
             const scaleX = image.naturalWidth / image.width;
             const scaleY = image.naturalHeight / image.height;
+
+            const targetWidth = completedCrop.width * scaleX;
+            const targetHeight = completedCrop.height * scaleY;
+
+            const maxWidth = 1200;
+            let finalWidth = targetWidth;
+            let finalHeight = targetHeight;
+
+            if (targetWidth > maxWidth) {
+                finalWidth = maxWidth;
+                finalHeight = (targetHeight * maxWidth / targetWidth);
+            }
     
-            canvas.width = completedCrop.width * scaleX;
-            canvas.height = completedCrop.height * scaleY;
+            canvas.width = finalWidth;
+            canvas.height = finalHeight;
     
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
@@ -52,18 +64,19 @@ export function CropModal({ imageSrc, fileName, originalFile, onClose, onCropCom
                 image,
                 completedCrop.x * scaleX,
                 completedCrop.y * scaleY,
-                completedCrop.width * scaleX,
-                completedCrop.height * scaleY,
+                targetWidth,
+                targetHeight,
                 0,
                 0,
-                canvas.width,
-                canvas.height
+                finalWidth,
+                finalHeight
             );
 
             const dataUrl = canvas.toDataURL('image/jpeg', 0.75);
             const response = await fetch(dataUrl);
             const arrayBuffer = await response.arrayBuffer();
-            const file = new File([arrayBuffer], fileName, { type: 'image/jpeg' });
+            const sanitizedName = fileName.replace(/\.[^/.]+$/, "") + ".jpg";
+            const file = new File([arrayBuffer], sanitizedName, { type: 'image/jpeg' });
             const previewUrl = URL.createObjectURL(file);
 
             onCropComplete(file, previewUrl);
