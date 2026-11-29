@@ -205,7 +205,7 @@ export function TapeForm({ handleSubmit, selectedImages, imagePreviewUrls, handl
                                     <input type="hidden" name="existing_coverback" value={defaultValues.cover_back_url} />
                                 </>
                             ) : null }
-                            <p className="crop-description"><em>The uploader will attempt to grab the text from the back cover and fill the Deescription field below.</em></p>
+                            <p className="crop-description"><em>The uploader will attempt to grab the text from the back cover and fill the Description field below.</em></p>
                         </div>
                     </div>
                 </div>
