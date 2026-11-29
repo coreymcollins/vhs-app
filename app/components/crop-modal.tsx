@@ -68,7 +68,7 @@ export function CropModal({ imageSrc, fileName, originalFile, onClose, onCropCom
                 }
     
                 setIsProcessing(false);
-            }, 'image/jpeg', 0.95)
+            }, 'image/jpeg', 0.75)
         } catch(e) {
             console.error(e);
             setIsProcessing(false);
@@ -78,7 +78,7 @@ export function CropModal({ imageSrc, fileName, originalFile, onClose, onCropCom
     return (
         <div className="crop-modal-outer">
             <div className="crop-modal-inner">
-                <h3 style={{ marginBottom: '15px', fontWeight: 'bold', fontSize: '1.25rem' }}>Crop Cover</h3>
+                <h3>Crop Cover</h3>
                 <div className="crop-modal-crop-container">
                 <ReactCrop 
                     crop={crop} 
