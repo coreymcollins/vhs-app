@@ -89,7 +89,7 @@ export function CropModal({ imageSrc, fileName, originalFile, onClose, onCropCom
                         ref={imageRef}
                         src={imageSrc} 
                         alt="crop image" 
-                        style={{ maxWidth: '100%', height: '100%', display: 'block', margin: '0 auto' }} 
+                        style={{ maxWidth: '100%', height: '100%', display: 'block' }} 
                     />
                 </ReactCrop>
                 </div>
