@@ -49,6 +49,17 @@ export async function createEntry(
     const coverFrontFile = formData.get( 'coverfront' ) as File | null
     const coverBackFile = formData.get( 'coverback' ) as File | null
 
+    console.log("--- PROD DEBUGGING REVIEWS ---");
+    console.log("Front Cover Type:", typeof coverFrontFile, coverFrontFile);
+    if (coverFrontFile && typeof coverFrontFile !== 'string') {
+        console.log("Front Cover Name:", coverFrontFile.name, "Size:", coverFrontFile.size);
+    }
+
+    console.log("Back Cover Type:", typeof coverBackFile, coverBackFile);
+    if (coverBackFile && typeof coverBackFile !== 'string') {
+        console.log("Back Cover Name:", coverBackFile.name, "Size:", coverBackFile.size);
+    }
+
     await addNewTapeSupabase( data, genres, coverFrontFile, coverBackFile )
 }
 
