@@ -14,6 +14,7 @@ export function ImageUpload() {
     const [imagePreviewUrls, setImagePreviewUrls] = useState<ImagePreviews>({})
     const [ocrText, setOcrText] = useState<string>('')
     const [ocrLoading, setOcrLoading] = useState<boolean>(false)
+    const [rawBackCoverFile, setRawBackCoverFile] = useState<File | null>(null)
 
     const handleImageCropped = async (name: string, file: File, previewUrl: string) => {
         if(!file || !name) {
@@ -31,23 +32,21 @@ export function ImageUpload() {
 
         setImagePreviewUrls(( prev ) => ({
             ...prev,
-            [name]: URL.createObjectURL( file ),
+            [name]: previewUrl,
         }));
     }
 
-    const extractTextFromBackCover = async () => {
-        const file = selectedImages['coverback'];
+    const saveRawBackCover = (file: File) => {
+        setRawBackCoverFile(file);
+    }
 
-        if (!file) {
-            return;
-        }
-
+    const extractTextFromBackCover = async (croppedTextFile: File) => {
         setOcrLoading(true);
         setOcrText('');
 
         try {
             const worker = await createWorker('eng');
-            const { data } = await worker.recognize(file);
+            const { data } = await worker.recognize(croppedTextFile);
             setOcrText(data.text);
             await worker.terminate();
         } catch (error) {
@@ -66,6 +65,7 @@ export function ImageUpload() {
         setSelectedImages({});
         setImagePreviewUrls({});
         setOcrText('');
+        setRawBackCoverFile(null);
     };
 
     useEffect(() => {
@@ -78,5 +78,5 @@ export function ImageUpload() {
         }
     }, [imagePreviewUrls])
 
-    return { selectedImages, imagePreviewUrls, handleImageCropped, clearImages, ocrText, ocrLoading, extractTextFromBackCover }
+    return { selectedImages, imagePreviewUrls, handleImageCropped, clearImages, ocrText, ocrLoading, extractTextFromBackCover, rawBackCoverFile, saveRawBackCover }
 }

@@ -17,7 +17,9 @@ interface TapeFormProps {
     formRef: React.RefObject<HTMLFormElement>;
     ocrText: string;
     ocrLoading: boolean;
-    extractTextFromBackCover: () => Promise<void>;
+    extractTextFromBackCover: (file: File) => Promise<void>;
+    rawBackCoverFile: File | null;
+    saveRawBackCoverFile: (file: File) => void;
     defaultValues: {
         tape_id: string;
         barcode: string;
@@ -39,7 +41,7 @@ const getCurrentDate = (): string => {
     return format( currentDate, 'yyyy-MM-dd' )
 }
 
-export function TapeForm({ handleSubmit, selectedImages, imagePreviewUrls, handleImageCropped, stateMessage, submitText, context, formRef, defaultValues, ocrText, ocrLoading, extractTextFromBackCover }: TapeFormProps) {
+export function TapeForm({ handleSubmit, selectedImages, imagePreviewUrls, handleImageCropped, stateMessage, submitText, context, formRef, defaultValues, ocrText, ocrLoading, extractTextFromBackCover, rawBackCoverFile, saveRawBackCoverFile }: TapeFormProps) {
     const { genres } = FetchGenres();
     const currentDate = getCurrentDate();
     const [distributorName, setDistributorName] = useState<string | null>(null);
@@ -49,11 +51,17 @@ export function TapeForm({ handleSubmit, selectedImages, imagePreviewUrls, handl
     });
     const [description, setDescription] = useState(defaultValues.description || '');
     const [cropTarget, setCropTarget] = useState<{ field: string; src: string; name: string; file: File; } | null>(null);
+    const [ocrCropTarget, setOcrCropTarget] = useState<{ src: string; name: string; file: File } | null>(null);
 
     const onFileInputChange = (e: ChangeEvent<HTMLInputElement>, fieldName: string) => {
         if(e.target.files && e.target.files.length > 0) {
             const file = e.target.files[0];
             const reader = new FileReader();
+
+            if (fieldName === 'coverback') {
+                saveRawBackCoverFile(file);
+            }
+
             reader.addEventListener('load', () => {
                 setCropTarget({
                     field: fieldName,
@@ -65,6 +73,24 @@ export function TapeForm({ handleSubmit, selectedImages, imagePreviewUrls, handl
             reader.readAsDataURL(file);
         }
     };
+
+    const launchOcrCropper = () => {
+        if (!rawBackCoverFile) {
+            return;
+        }
+
+        const reader = new FileReader();
+
+        reader.addEventListener('load', () => {
+            setOcrCropTarget({
+                src: reader.result as string,
+                name: rawBackCoverFile.name,
+                file: rawBackCoverFile
+            });
+        });
+
+        reader.readAsDataURL(rawBackCoverFile);
+    }
 
     useEffect(() => {
         setDescription(defaultValues.description || '');
@@ -223,14 +249,16 @@ export function TapeForm({ handleSubmit, selectedImages, imagePreviewUrls, handl
                             onChange={(e) => setDescription(e.target.value)}
                             placeholder={ocrLoading ? "Grabbing text from back cover..." : "Enter description."}
                         />
-                        <button
-                            type="button"
-                            className="button button-ocr"
-                            onClick={extractTextFromBackCover}
-                            disabled={ocrLoading}
-                        >
-                            {ocrLoading ? "Extracting text from back cover..." : "Grab text from back cover"}
-                        </button>
+                        { rawBackCoverFile && (
+                            <button
+                                type="button"
+                                className="button button-ocr"
+                                onClick={launchOcrCropper}
+                                disabled={ocrLoading}
+                            >
+                                {ocrLoading ? "Extracting text from back cover..." : "Select crop area to grab text from back cover"}
+                            </button>
+                        )}
                     </div>
                 </div>
                 
@@ -327,6 +355,19 @@ export function TapeForm({ handleSubmit, selectedImages, imagePreviewUrls, handl
                     onCropComplete={(croppedFile, previewUrl) => {
                         handleImageCropped(cropTarget?.field, croppedFile, previewUrl);
                         setCropTarget(null);
+                    }}
+                />
+            )}
+
+            {ocrCropTarget && (
+                <CropModal 
+                    imageSrc={ocrCropTarget.src}
+                    fileName={ocrCropTarget.name}
+                    originalFile={ocrCropTarget.file}
+                    onClose={() => setOcrCropTarget(null)}
+                    onCropComplete={async (croppedTextFile) => {
+                        setOcrCropTarget(null);
+                        await extractTextFromBackCover(croppedTextFile);
                     }}
                 />
             )}

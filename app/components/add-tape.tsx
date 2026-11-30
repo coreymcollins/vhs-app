@@ -11,7 +11,7 @@ const initialState = {
 
 export function AddForm() {
     const [state, setState] = useState(initialState);
-    const { selectedImages, handleImageCropped, imagePreviewUrls, clearImages, ocrText, ocrLoading, extractTextFromBackCover } = ImageUpload();
+    const { selectedImages, handleImageCropped, imagePreviewUrls, clearImages, ocrText, ocrLoading, extractTextFromBackCover, rawBackCoverFile, saveRawBackCover } = ImageUpload();
     const formRef = useRef<HTMLFormElement>(null);
     
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -70,6 +70,8 @@ export function AddForm() {
             ocrText={ocrText}
             ocrLoading={ocrLoading}
             extractTextFromBackCover={extractTextFromBackCover}
+            rawBackCoverFile={rawBackCoverFile}
+            saveRawBackCoverFile={saveRawBackCover}
         />
     );
 }
